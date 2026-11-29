@@ -178,14 +178,14 @@ export const PROJECTS: Project[] = [
     onHome: false,
     group: 'Atlassian Cloud apps for Jira and Confluence',
     platform: 'Jira Cloud (Atlassian Forge)',
-    status: 'Submitted to the Atlassian Marketplace',
+    status: 'Live on the Atlassian Marketplace',
     description:
       "Jira's history shows the whole old text and the whole new text, not what changed. Redline adds a Text history tab to every issue: a word-level diff of the Description and paragraph fields, any two versions side by side, and a one-click restore that keeps the formatting.",
     stack: ['Atlassian Forge (UI Kit)', 'TypeScript', 'Jira REST API (changelog, v2 wiki renderer)', 'Vitest (responses recorded from a real site)'],
     metric: '27 of 27 live checks pass on a real Jira site',
     note: "Jira stores text history as wiki markup, so a restore goes back through REST API v2 and Jira's own renderer turns it into rich text again; tables, lists and code blocks come back as they were. It runs as the current user, so Jira's own Edit permission applies, and it stores nothing.",
     href: 'https://redline.kenanislamoglu.com',
-    links: [{ label: 'Project page', href: 'https://redline.kenanislamoglu.com' }],
+    links: [{ label: 'Atlassian Marketplace', href: 'https://marketplace.atlassian.com/apps/3656642510' }, { label: 'Project page', href: 'https://redline.kenanislamoglu.com' }],
   },
   {
     short: 'Prune',
@@ -194,14 +194,14 @@ export const PROJECTS: Project[] = [
     onHome: false,
     group: 'Atlassian Cloud apps for Jira and Confluence',
     platform: 'Confluence Cloud (Atlassian Forge)',
-    status: 'Submitted to the Atlassian Marketplace',
+    status: 'Live on the Atlassian Marketplace',
     description:
       'Keeps the last N versions of every page and blog post, deletes versions older than D days, and empties old trash on a daily schedule. A dry run comes first, deleting needs a typed confirmation, and every run leaves a CSV report.',
     stack: ['Atlassian Forge (UI Kit, async events queue, scheduled triggers)', 'TypeScript', 'Confluence REST API', 'Vitest (responses recorded from a real site)'],
     metric: '62 of 62 tests pass',
     note: 'Confluence renumbers the remaining versions after every delete, so the job reads the list again before each single delete instead of working out numbers up front; a test fails if it ever does. Long jobs run in time-boxed slices and pick up again after a timeout or a rate limit.',
     href: 'https://prune.kenanislamoglu.com',
-    links: [{ label: 'Project page', href: 'https://prune.kenanislamoglu.com' }],
+    links: [{ label: 'Atlassian Marketplace', href: 'https://marketplace.atlassian.com/apps/1908196004' }, { label: 'Project page', href: 'https://prune.kenanislamoglu.com' }],
   },
   {
     short: 'Vacancy',
