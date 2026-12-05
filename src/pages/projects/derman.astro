@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+
+// Adapted from the Derman site's former "How it works" page. Every number and
+// claim here comes from that page (checked against the source, 23 Oct 2026);
+// do not add new ones without counting them in the repo first.
+const description =
+  "How Derman, an on-duty pharmacy finder for Turkey, is built: a cache sized to a budget, a rule that never shows yesterday's duty list as today's, privacy by construction, and checks that fail when a bug comes back.";
+---
+
+<Base title="Derman: how it is built" description={description} person>
+  <p class="meta"><a href="/projects">Side projects</a> · iOS and Android · Designed and built end to end</p>
+  <h1>Derman: how it is built</h1>
+  <p class="lede">
+    <a href="https://derman.life">Derman</a> answers one question: which pharmacy
+    is on duty near me right now, and how far is it? This page covers the few
+    engineering decisions behind that answer, and how each one is checked.
+  </p>
+  <p>
+    <a href="https://derman.life">derman.life</a> · <a href="https://derman.life/indir">Get the app</a>
+  </p>
+
+  <div class="dm-stats" aria-label="Numbers from the source code">
+    <div class="dm-stat"><b>2</b><span>scheduled refreshes of the duty roster a day</span></div>
+    <div class="dm-stat"><b>0</b><span>user requests that reach the paid data API</span></div>
+    <div class="dm-stat"><b>0</b><span>ad or analytics SDKs in the app</span></div>
+    <div class="dm-stat"><b>08:00</b><span>duty-day handover; an older list is hidden, not shown</span></div>
+  </div>
+  <p class="dm-note">Checked against the Worker and app source code, 23 Oct 2026.</p>
+
+  <figure class="dm-diagram" role="img" aria-labelledby="dia-t dia-d">
+    <svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg">
+      <title id="dia-t">How Derman is built</title>
+      <desc id="dia-d">The mobile app calls an API on the app's own domain, a Cloudflare Worker, which answers from a KV cache. Scheduled jobs fill the cache from a paid pharmacy data service. User requests never reach the paid service. For driving times the Worker asks a public routing service and falls back to straight-line distance.</desc>
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"></path></marker>
+      </defs>
+      <rect class="d-box" x="20" y="40" width="150" height="70" rx="10"></rect>
+      <text class="d-t" x="95" y="70" text-anchor="middle">Mobile app</text>
+      <text class="d-s" x="95" y="90" text-anchor="middle">saves last list on device</text>
+      <rect class="d-key" x="255" y="40" width="170" height="70" rx="10"></rect>
+      <text class="d-t" x="340" y="70" text-anchor="middle">API on own domain</text>
+      <text class="d-s" x="340" y="90" text-anchor="middle">Cloudflare Worker</text>
+      <rect class="d-box" x="510" y="40" width="150" height="70" rx="10"></rect>
+      <text class="d-t" x="585" y="70" text-anchor="middle">Cache</text>
+      <text class="d-s" x="585" y="90" text-anchor="middle">Cloudflare KV</text>
+      <rect class="d-box" x="510" y="215" width="150" height="70" rx="10"></rect>
+      <text class="d-t" x="585" y="245" text-anchor="middle">Scheduled jobs</text>
+      <text class="d-s" x="585" y="265" text-anchor="middle">duty roster twice a day</text>
+      <rect class="d-paid" x="255" y="215" width="170" height="70" rx="10"></rect>
+      <text class="d-t" x="340" y="245" text-anchor="middle">Paid data service</text>
+      <text class="d-s" x="340" y="265" text-anchor="middle">charged per call</text>
+      <rect class="d-opt" x="20" y="215" width="150" height="70" rx="10"></rect>
+      <text class="d-t" x="95" y="245" text-anchor="middle">Routing service</text>
+      <text class="d-s" x="95" y="265" text-anchor="middle">driving time, optional</text>
+      <path class="d-arrow" d="M170,75 L253,75" marker-start="url(#a)" marker-end="url(#a)"></path>
+      <path class="d-arrow" d="M425,75 L508,75" marker-start="url(#a)" marker-end="url(#a)"></path>
+      <path class="d-arrow" d="M585,215 L585,112" marker-end="url(#a)"></path>
+      <path class="d-arrow" d="M510,250 L427,250" marker-start="url(#a)" marker-end="url(#a)"></path>
+      <path class="d-arrow-opt" d="M290,110 L130,213" marker-end="url(#a)"></path>
+      <text class="d-s" x="211" y="66" text-anchor="middle">request</text>
+      <text class="d-s" x="466" y="66" text-anchor="middle">read only</text>
+      <text class="d-s" x="595" y="168">write</text>
+      <text class="d-s" x="468" y="241" text-anchor="middle">fetch</text>
+      <path class="d-rule-dash" d="M340,112 L340,213"></path>
+      <circle class="d-stop" cx="340" cy="162" r="13"></circle>
+      <path class="d-rule" d="M331,153 L349,171"></path>
+      <text class="d-r" x="358" y="160">user requests never</text>
+      <text class="d-r" x="358" y="175">reach the paid service</text>
+    </svg>
+  </figure>
+  <p class="dm-note">The app only ever talks to the API. Only the scheduled refresh talks to the paid data service.</p>
+
+  <details class="dm-fold">
+    <summary><h2>The shape</h2><p>One small API answers every request from a cache; only a scheduled job talks to the paid data service.</p></summary>
+    <div class="dm-more">
+      <p>The app is written in TypeScript with Expo (React Native). It talks to one small API on the app's own domain, running as a Cloudflare Worker. The Worker answers every request from a cache in Cloudflare KV. A scheduled job fills that cache from a paid pharmacy data service. Neither the app nor any user request ever calls that service.</p>
+    </div>
+  </details>
+
+  <details class="dm-fold">
+    <summary><h2>A cache sized to a budget</h2><p>The design starts from the bill: users read the cache and the schedule pays, so a busy night costs the same.</p></summary>
+    <div class="dm-more">
+      <p>The pharmacy data service charges for each call. So the design starts from the bill rather than from traffic: user requests only read the cache, and only the scheduled job pays for fresh data. The data bill stays the same however many people open the app on a busy night.</p>
+      <p>The on-duty roster is refreshed twice a day, morning and evening Turkey time, a few minutes after the service's own update times so that its data has settled. An earlier schedule refreshed three times a day. Once the arithmetic was written down, it would have used up the monthly plan before the month was over, so the midday refresh was dropped. That calculation now sits next to the schedule in the configuration, together with the rule that a third daily refresh needs a bigger plan first.</p>
+      <p>The list of all pharmacies, not only those on duty, changes slowly, so it is not refetched on a schedule. It is loaded by hand when needed, and a weekly job adds only recently added pharmacies, which costs little.</p>
+      <p>For distances, the Worker takes the nearest pharmacies by straight-line distance and asks a public routing service for driving distance and time. That service is sometimes slow, so the call has a time limit. If it fails, the list still comes back, ordered by straight-line distance.</p>
+    </div>
+  </details>
+
+  <details class="dm-fold">
+    <summary><h2>Never show yesterday's list as today's</h2><p>An on-duty list that is not current is hidden, on the server and on the phone, judged by an 08:00 duty day.</p></summary>
+    <div class="dm-more">
+      <p>The failure that matters most here is quiet: a plausible-looking list of the wrong pharmacies at 3am, sending someone to a closed door. So the app has one firm rule. An on-duty list that is not current is not shown at all. Instead, the screen says current duty data could not be fetched and points to the “All” tab, which still has addresses and phone numbers.</p>
+      <p>The rule is enforced in two places.</p>
+      <p><b>On the server</b>, every response says whether the roster is stale, based on the time since the last successful refresh. The limit is set above the longest gap between scheduled refreshes, the overnight one. A normal night never hides the list, but a missed refresh does.</p>
+      <p><b>On the phone</b>, the last list you loaded is saved so it can be shown when you lose connection. An earlier version of this code had two flaws. The saved copy carried the “stale” flag from the moment it was written, so last night's list read back as fresh the next morning. And the screen's guard against stale lists made an exception for offline mode, which is the one case that produces old lists. Both flaws had the same symptom: a list of the wrong pharmacies, with no warning.</p>
+      <p>The fix stamps each saved copy with the time it was written and judges it by duty day. Duty rosters hand over in the morning, so a duty day runs from 08:00 to 08:00 Turkey time. A list saved at 22:00 is still good at 03:00, and it is hidden at 10:00 the next day. A saved copy with no timestamp, from before the fix, counts as stale: unknown age means unusable. The all-pharmacies list is exempt, because a pharmacy that exists today existed yesterday.</p>
+    </div>
+  </details>
+
+  <details class="dm-fold">
+    <summary><h2>Checks that fail when the bug comes back</h2><p>Each rule has a check that was seen to fail when the bug was put back.</p></summary>
+    <div class="dm-more">
+      <p>These rules are guarded by a small check suite that runs with one command, together with the TypeScript type check. The staleness checks pin the duty-day boundary (07:59 and 08:01), a list saved at night and read at 03:00, the same list read the next morning, a copy with no timestamp, and the all-pharmacies exemption. Two of the checks read the source code itself. One fails if the screen's guard ever exempts offline mode again. The other fails if the cache write loses its timestamp.</p>
+      <p>A check is only trusted once it has been seen to fail. While writing this page, the old offline exception was put back into a copy of the screen, and one check failed. Then the duty-day comparison was taken out of a copy of the staleness logic, and another check failed. With the real code, all ten pass.</p>
+      <p>My List has its own seventeen checks. They cover refill timing, what a shared list does and does not carry, and that background location permission is declared only while the feature that needs it is switched on.</p>
+    </div>
+  </details>
+
+  <details class="dm-fold">
+    <summary><h2>Privacy by construction</h2><p>No account, exact location not stored, no ads or analytics; My List stays on the phone.</p></summary>
+    <div class="dm-more">
+      <p>Your location is sent with each request so the Worker can find the nearest pharmacies, and passed to the routing service for driving times. The Worker does not store it, and there is no account to tie it to. The app has no ads, no ad SDKs and no analytics.</p>
+      <p>My List and any photos of boxes stay on the phone. Photos are kept in the app's own storage instead of the camera roll, because the camera roll is backed up to the cloud automatically. Refill reminders are scheduled on the device, with no push token and no server involved. A list is shared only when you tap the share button, as a text message through WhatsApp on your phone.</p>
+    </div>
+  </details>
+
+  <p class="dm-links">
+    <a href="https://derman.life">derman.life</a> · <a href="https://derman.life/indir">Get the app</a> · <a href="/projects">All side projects</a>
+  </p>
+</Base>
+
+<style>
+  .dm-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.6rem;
+    margin: 1.75rem 0 0.4rem;
+  }
+  .dm-stat {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+  }
+  .dm-stat b {
+    display: block;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .dm-stat span {
+    font-size: 0.88rem;
+    color: var(--fg-muted);
+    line-height: 1.4;
+    display: block;
+  }
+  .dm-note {
+    color: var(--fg-muted);
+    font-size: 0.82rem;
+    margin: 0 0 0.5rem;
+  }
+  .dm-diagram {
+    margin: 2rem 0 0.5rem;
+    overflow-x: auto;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.5rem;
+  }
+  .dm-diagram svg {
+    display: block;
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+  }
+  .d-box { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .d-key { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .d-paid { fill: var(--border); stroke: var(--accent); stroke-width: 1.5; }
+  .d-opt { fill: var(--bg); stroke: var(--fg-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .d-t { fill: var(--fg); font-size: 14px; font-weight: 700; }
+  .d-s { fill: var(--fg-muted); font-size: 12px; }
+  .d-r { fill: var(--accent); font-size: 12px; }
+  .d-arrow { stroke: var(--fg); stroke-width: 1.6; fill: none; }
+  .d-arrow-opt { stroke: var(--fg-muted); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+  .d-rule { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .d-rule-dash { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 5; fill: none; }
+  .d-stop { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .d-head { fill: var(--fg); }
+  .dm-fold {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 0.75rem 0 0;
+  }
+  .dm-fold > summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 0.9rem 1rem;
+  }
+  .dm-fold > summary::-webkit-details-marker { display: none; }
+  .dm-fold > summary h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+  .dm-fold > summary p { margin: 0; color: var(--fg-muted); font-size: 0.93rem; }
+  .dm-fold > summary::after {
+    content: 'Read more +';
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .dm-fold[open] > summary::after { content: 'Close −'; }
+  .dm-more {
+    padding: 0.25rem 1rem 0.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .dm-links { margin-top: 2rem; }
+</style>

@@ -100,8 +100,8 @@ export const PROJECTS: Project[] = [
     short: 'Derman',
     name: 'Derman: Nöbetçi Eczane',
     tagline: 'the nearest on-duty pharmacy, and who has what you need',
-    platform: 'iOS (Android in closed testing)',
-    status: 'Live on the App Store',
+    platform: 'iOS and Android',
+    status: 'Live on the App Store and Google Play',
     description:
       'Shows the on-duty and open pharmacies nearest to you in Turkey on a map, built for the moment you need one at 2 a.m. You can also ask nearby pharmacies whether they have an item: pharmacists answer with a swipe (have it, don’t, or alternative) and the answers reach your screen live.',
     stack: [
@@ -114,12 +114,13 @@ export const PROJECTS: Project[] = [
       'OSRM road routing',
     ],
     metric: '0 user requests reach the paid data API',
-    howHref: 'https://derman.life/how-it-works',
+    howHref: '/projects/derman',
     note: 'The app never calls the paid pharmacy-data API directly; a Cloudflare Worker serves it from a KV cache, so data cost stays flat as usage grows.',
     href: 'https://derman.life',
     links: [
       { label: 'Project page', href: 'https://derman.life' },
       { label: 'App Store', href: 'https://apps.apple.com/app/id6805183165' },
+      { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.ease.nobetcieczane' },
     ],
   },
   {
